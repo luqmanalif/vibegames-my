@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Link Extractor</title>
+<style>
+*{box-sizing:border-box} body{font-family:system-ui,-apple-system,sans-serif;background:#f0f2f5;margin:0;padding:20px;color:#111}
+.container{max-width:900px;margin:0 auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+h1{font-size:24px;margin:0 0 4px} p.sub{color:#666;margin:0 0 20px}
+#drop{border:2px dashed #25D366;border-radius:12px;padding:36px;text-align:center;background:#f7fff9;cursor:pointer}
+#drop:hover{background:#eafff2} #drop b{color:#128C7E}
+input[type=file]{display:none}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.controls input{flex:1;min-width:200px;padding:10px 12px;border:1px solid #ddd;border-radius:10px}
+button{padding:10px 16px;border:0;border-radius:10px;background:#25D366;color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#eee;color:#111}
+label{font-size:13px;display:flex;align-items:center;gap:6px}
+.stats{font-size:14px;color:#555;margin-bottom:12px}
+.link-card{border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:10px}
+.link-card a{color:#128C7E;font-weight:700;word-break:break-all;text-decoration:none;font-size:15px}
+.meta{font-size:12px;color:#888;margin-top:4px}
+.ctx{font-size:13px;color:#444;background:#f8f8f8;padding:8px;border-radius:8px;margin-top:8px;white-space:pre-wrap;word-break:break-word}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📎 WhatsApp Link Extractor</h1>
+  <p class="sub">Upload exported chat (.txt) — we list only non-social-media links. Nothing leaves your browser.</p>
+
+  <div id="drop" onclick="document.getElementById('file').click()">
+    <b>Drop WhatsApp .txt export here</b><br>or click to browse<br>
+    <small>WhatsApp Group → ⋮ → More → Export chat → Without media</small>
+  </div>
+  <input type="file" id="file" accept=".txt">
+
+  <div class="controls">
+    <input id="search" placeholder="Search links, sender, domain..." oninput="render()">
+    <label><input type="checkbox" id="hideSocial" checked onchange="render()"> Hide social media</label>
+    <button onclick="copyAll()">Copy All Links</button>
+    <button class="secondary" onclick="downloadCSV()">Download CSV</button>
+  </div>
+
+  <div class="stats" id="stats">No file loaded yet.</div>
+  <div id="list"></div>
+  <div id="empty" style="text-align:center;color:#888;padding:30px">No links yet. Upload a chat export to start.</div>
+</div>
+
+<script>
+const SOCIAL = ['facebook.com','fb.watch','instagram.com','instagr.am','threads.net','threads.com','twitter.com','x.com','tiktok.com','vm.tiktok.com','snapchat.com','linkedin.com','reddit.com','pinterest.com','youtube.com/shorts','youtu.be'];
+let allLinks = [];
+
+document.getElementById('file').addEventListener('change', e => handleFile(e.target.files[0]));
+const drop = document.getElementById('drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.background='#eafff2'; });
+drop.addEventListener('drop', e => { e.preventDefault(); handleFile(e.dataTransfer.files[0]); });
+
+function handleFile(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => parseChat(reader.result);
+  reader.readAsText(file);
+}
+
+function parseChat(text){
+  const lines = text.split('\n');
+  const urlRegex = /(https?:\/\/[^\s\]\)"']+)/gi;
+  const map = new Map();
+
+  lines.forEach(line => {
+    const urls = line.match(urlRegex);
+    if(!urls) return;
+    // WhatsApp format: [12/01/2026, 10:00:00] Name: message
+    let sender = 'Unknown', date = '';
+    const m = line.match(/^\[?(\d{1,2}\/\d{1,2}\/\d{2,4}[^\]]*)\]?\s*([^:]+):/);
+    if(m){ date = m[1]; sender = m[2].trim(); }
+
+    urls.forEach(raw => {
+      let clean = raw.replace(/[.,;!?]+$/,'').trim();
+      try{ new URL(clean); }catch{ return; }
+      // Remove WhatsApp trailing junk
+      clean = clean.split('?')[0] + (clean.includes('?') ? '?' + clean.split('?')[1].split(' ')[0] : '');
+      if(map.has(clean)) { map.get(clean).count++; return; }
+      let domain = '';
+      try{ domain = new URL(clean).hostname.replace('www.',''); }catch{}
+      map.set(clean, {url: clean, domain, sender, date, ctx: line.slice(0,300), count:1});
+    });
+  });
+  allLinks = [...map.values()];
+  render();
+}
+
+function isSocial(url, domain){
+  const low = url.toLowerCase();
+  return SOCIAL.some(s => low.includes(s) || domain.includes(s.split('/')[0]));
+}
+
+function render(){
+  const q = document.getElementById('search').value.toLowerCase();
+  const hide = document.getElementById('hideSocial').checked;
+  let filtered = allLinks.filter(l => {
+    if(hide && isSocial(l.url, l.domain)) return false;
+    if(q && !(l.url.toLowerCase().includes(q) || l.domain.includes(q) || l.sender.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  document.getElementById('stats').textContent = `Found ${allLinks.length} total links • Showing ${filtered.length} non-social links`;
+  document.getElementById('empty').classList.toggle('hidden', filtered.length>0);
+  document.getElementById('list').innerHTML = filtered.map(l => `
+    <div class="link-card">
+      <a href="${l.url}" target="_blank" rel="noopener">${l.url}</a>
+      <div class="meta">${l.domain} • by ${l.sender} • ${l.date} ${l.count>1?`• ×${l.count}`:''}</div>
+      <div class="ctx">${escapeHtml(l.ctx)}</div>
+    </div>`).join('');
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function copyAll(){
+  const hide = document.getElementById('hideSocial').checked;
+  const list = allLinks.filter(l=>!hide || !isSocial(l.url,l.domain)).map(l=>l.url).join('\n');
+  navigator.clipboard.writeText(list).then(()=>alert('Copied '+allLinks.length+' links!'));
+}
+function downloadCSV(){
+  const hide = document.getElementById('hideSocial').checked;
+  let csv = 'URL,Domain,Sender,Date,Context\n';
+  allLinks.filter(l=>!hide || !isSocial(l.url,l.domain)).forEach(l=>{
+    csv += `"${l.url}","${l.domain}","${l.sender}","${l.date}","${l.ctx.replace(/"/g,'""')}"\n`;
+  });
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='whatsapp-links.csv'; a.click();
+}
+</script>
+</body>
+</html>
