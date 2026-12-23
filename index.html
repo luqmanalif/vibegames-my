@@ -3,130 +3,198 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WhatsApp Link Extractor</title>
+<title>Game Builders MY — Works</title>
 <style>
-*{box-sizing:border-box} body{font-family:system-ui,-apple-system,sans-serif;background:#f0f2f5;margin:0;padding:20px;color:#111}
-.container{max-width:900px;margin:0 auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
-h1{font-size:24px;margin:0 0 4px} p.sub{color:#666;margin:0 0 20px}
-#drop{border:2px dashed #25D366;border-radius:12px;padding:36px;text-align:center;background:#f7fff9;cursor:pointer}
-#drop:hover{background:#eafff2} #drop b{color:#128C7E}
-input[type=file]{display:none}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
-.controls input{flex:1;min-width:200px;padding:10px 12px;border:1px solid #ddd;border-radius:10px}
-button{padding:10px 16px;border:0;border-radius:10px;background:#25D366;color:#fff;font-weight:700;cursor:pointer}
-button.secondary{background:#eee;color:#111}
-label{font-size:13px;display:flex;align-items:center;gap:6px}
-.stats{font-size:14px;color:#555;margin-bottom:12px}
-.link-card{border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:10px}
-.link-card a{color:#128C7E;font-weight:700;word-break:break-all;text-decoration:none;font-size:15px}
-.meta{font-size:12px;color:#888;margin-top:4px}
-.ctx{font-size:13px;color:#444;background:#f8f8f8;padding:8px;border-radius:8px;margin-top:8px;white-space:pre-wrap;word-break:break-word}
-.hidden{display:none}
+*{box-sizing:border-box} body{font-family:system-ui,sans-serif;background:#0f0f12;color:#fff;margin:0}
+header{padding:28px 20px 0;max-width:1100px;margin:0 auto}
+h1{font-size:32px;margin:0} p.sub{color:#aaa;margin:6px 0 20px}
+.add-bar{background:#1c1c22;border:1px solid #333;border-radius:16px;padding:16px;display:flex;flex-wrap:wrap;gap:10px;position:sticky;top:12px;z-index:20}
+.add-bar input{flex:1;min-width:160px;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;outline:none}
+.add-bar input:focus{border-color:#25D366}
+button{padding:10px 16px;border:0;border-radius:10px;background:#25D366;color:#000;font-weight:800;cursor:pointer}
+button.ghost{background:#2a2a33;color:#fff}
+button.small{padding:5px 10px;font-size:12px}
+.toolbar{max-width:1100px;margin:18px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toolbar input.search{flex:1;min-width:220px;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff}
+.dropdown{position:relative}
+.dropdown button{background:#1c1c22;border:1px solid #333;color:#fff}
+.dropdown-panel{display:none;position:absolute;top:42px;left:0;background:#1c1c22;border:1px solid #333;border-radius:12px;padding:12px;width:240px;z-index:30;max-height:300px;overflow:auto}
+.dropdown.open .dropdown-panel{display:block}
+.dropdown-panel label{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#25D36622;color:#25D366;border:1px solid #25D36644;padding:3px 8px;border-radius:999px;font-size:11px;cursor:pointer}
+.chip.exclude{background:#ff525222;color:#ff8a8a;border-color:#ff525244}
+.chip .x{font-weight:900;cursor:pointer;margin-left:2px}
+.active-filters{display:flex;gap:6px;flex-wrap:wrap}
+.grid{max-width:1100px;margin:20px auto;padding:0 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:#1c1c22;border:1px solid #2a2a33;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card:hover{border-color:#25D366}
+.badge{font-size:11px;background:#2a2a33;color:#aaa;padding:4px 8px;border-radius:999px;width:fit-content}
+.card a{color:#fff;font-weight:700;font-size:17px;text-decoration:none;word-break:break-all}
+.card a:hover{color:#25D366}
+.card p{color:#aaa;font-size:13px;margin:0;line-height:1.5}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag-input{display:flex;gap:6px;margin-top:2px}
+.tag-input input{flex:1;background:#111;border:1px solid #333;color:#fff;border-radius:8px;padding:7px 8px;font-size:12px}
+.meta{font-size:11px;color:#777;display:flex;justify-content:space-between;align-items:center}
+.settings{max-width:1100px;margin:0 auto;padding:0 20px 10px;color:#888;font-size:12px}
+.settings input{background:#111;border:1px solid #333;color:#fff;padding:6px 8px;border-radius:8px;width:220px}
+.count{color:#888;font-size:13px;padding:0 20px;max-width:1100px;margin:0 auto}
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>📎 WhatsApp Link Extractor</h1>
-  <p class="sub">Upload exported chat (.txt) — we list only non-social-media links. Nothing leaves your browser.</p>
-
-  <div id="drop" onclick="document.getElementById('file').click()">
-    <b>Drop WhatsApp .txt export here</b><br>or click to browse<br>
-    <small>WhatsApp Group → ⋮ → More → Export chat → Without media</small>
+<header>
+  <h1>🎮 Game Builders MY — Works</h1>
+  <p class="sub">Games, tools & experiments by Malaysian builders. Add a link, tag it, filter it.</p>
+  <div class="add-bar">
+    <input id="inTitle" placeholder="Title — e.g. The Last Wick">
+    <input id="inUrl" placeholder="Link — https://...">
+    <input id="inBy" placeholder="By (optional)">
+    <input id="inTags" placeholder="Tags — e.g. horror, 2d, story (comma)">
+    <input id="inDesc" placeholder="What is it? (optional)">
+    <button onclick="addLink()">+ Add to List</button>
   </div>
-  <input type="file" id="file" accept=".txt">
+</header>
 
-  <div class="controls">
-    <input id="search" placeholder="Search links, sender, domain..." oninput="render()">
-    <label><input type="checkbox" id="hideSocial" checked onchange="render()"> Hide social media</label>
-    <button onclick="copyAll()">Copy All Links</button>
-    <button class="secondary" onclick="downloadCSV()">Download CSV</button>
+<div class="toolbar">
+  <input class="search" id="search" placeholder="🔍 Search title, creator, tag, domain..." oninput="render()">
+  <div class="dropdown" id="ddInclude">
+    <button onclick="toggleDd('ddInclude')">✅ Include Tags <span id="incCount"></span> ▾</button>
+    <div class="dropdown-panel" id="includePanel"></div>
   </div>
+  <div class="dropdown" id="ddExclude">
+    <button onclick="toggleDd('ddExclude')">🚫 Exclude Tags <span id="excCount"></span> ▾</button>
+    <div class="dropdown-panel" id="excludePanel"></div>
+  </div>
+  <button class="ghost" onclick="clearFilters()">Clear Filters</button>
+</div>
+<div style="max-width:1100px;margin:10px auto 0;padding:0 20px" id="activeFilters" class="active-filters"></div>
+<div class="count" id="count"></div>
 
-  <div class="stats" id="stats">No file loaded yet.</div>
-  <div id="list"></div>
-  <div id="empty" style="text-align:center;color:#888;padding:30px">No links yet. Upload a chat export to start.</div>
+<div class="settings">
+  <details><summary style="cursor:pointer">⚙️ Repo Sync Settings (owner)</summary>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      Repo: <input id="repoOwner" value="qma-lif"> / <input id="repoName" value="vibegames-my">
+      Token: <input id="ghToken" type="password" placeholder="github_pat_...">
+      <button class="ghost" onclick="saveSettings()">Save</button>
+    </div>
+  </details>
 </div>
 
+<div class="grid" id="grid"></div>
+
 <script>
-const SOCIAL = ['facebook.com','fb.watch','instagram.com','instagr.am','threads.net','threads.com','twitter.com','x.com','tiktok.com','vm.tiktok.com','snapchat.com','linkedin.com','reddit.com','pinterest.com','youtube.com/shorts','youtu.be'];
-let allLinks = [];
+const DEFAULT_LINKS = [
+  {title:"The Last Wick", url:"https://thelastwick.netflyp.dev/", by:"", desc:"Game — The Last Wick", tags:["horror","2d","story"]},
+  {title:"Warriors Covenant", url:"https://warriorscovenant.netflyp.dev/", by:"", desc:"Game — Warriors Covenant", tags:["action","rpg","fantasy"]},
+  {title:"Voltbreaker", url:"https://voltbreaker.netflyp.dev/", by:"", desc:"Game — Voltbreaker", tags:["action","arcade"]},
+  {title:"Skills — MengTo", url:"https://github.com/MengTo/Skills", by:"MengTo", desc:"GitHub repo — Skills", tags:["resource","open-source"]},
+  {title:"Claude Artifact", url:"https://claude.ai/artifact/Ad1AgixsAzWAp4y6p6zkCA", by:"", desc:"Claude artifact / interactive build", tags:["tool","ai"]},
+  {title:"GooPaint", url:"https://goopaint.luqmanalif51.workers.dev/index.html", by:"luqmanalif51", desc:"Paint tool on Cloudflare Workers", tags:["tool","art","web"]},
+  {title:"Asylum Exposure", url:"https://luqmanalif.com/projects/asylum-exposure", by:"Luqman Alif", desc:"Project — Asylum Exposure", tags:["horror","story"]},
+  {title:"Misteri Parit Mentara", url:"https://ammarrahimi.com/en/misteri-parit-mentara", by:"Ammar Rahimi", desc:"Story / game — Misteri Parit Mentara", tags:["horror","story","malaysia"]},
+  {title:"OvaDash", url:"https://ovadash.com", by:"", desc:"Tool — OvaDash", tags:["tool","web"]},
+  {title:"Ciluk.co", url:"https://ciluk.co", by:"", desc:"Tool / site — Ciluk", tags:["tool","web"]},
+  {title:"Piak Lagi", url:"https://piaklagi.com", by:"", desc:"Site — Piak Lagi", tags:["web","fun"]},
+  {title:"Testers Community", url:"https://www.testerscommunity.com/", by:"", desc:"Community — Testers Community", tags:["community"]},
+  {title:"Education RPG", url:"https://play.google.com/store/apps/details?id=com.Dafhio.EducationRPG", by:"Dafhio", desc:"Android game — Education RPG", tags:["rpg","education","android","mobile"]},
+  {title:"KamiTrack", url:"https://play.google.com/store/apps/details?id=com.kamitrack.app", by:"", desc:"Android app — KamiTrack", tags:["app","android","mobile","tool"]},
+  {title:"KG Bakar Batu", url:"https://kgbakarbatu.naimlud.workers.dev/", by:"naimlud", desc:"Site — KG Bakar Batu", tags:["web","malaysia"]},
+];
+let links = JSON.parse(localStorage.getItem('gbmy_links') || 'null') || DEFAULT_LINKS;
+links = links.map(l => ({...l, tags: (l.tags||[]).map(t=>t.toLowerCase().trim()).filter(Boolean)}));
+let includeTags = new Set(), excludeTags = new Set();
 
-document.getElementById('file').addEventListener('change', e => handleFile(e.target.files[0]));
-const drop = document.getElementById('drop');
-drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.background='#eafff2'; });
-drop.addEventListener('drop', e => { e.preventDefault(); handleFile(e.dataTransfer.files[0]); });
+function getDomain(url){ try{ return new URL(url).hostname.replace('www.',''); }catch{ return url; } }
+function allTags(){ const s=new Set(); links.forEach(l=>l.tags.forEach(t=>s.add(t))); return [...s].sort(); }
+function toggleDd(id){ document.getElementById(id).classList.toggle('open'); }
+document.addEventListener('click', e=>{ if(!e.target.closest('.dropdown')) document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('open')); });
 
-function handleFile(file){
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = () => parseChat(reader.result);
-  reader.readAsText(file);
+function renderFilters(){
+  const tags = allTags();
+  document.getElementById('includePanel').innerHTML = tags.map(t=>`<label><input type="checkbox" ${includeTags.has(t)?'checked':''} onchange="toggleTag('include','${t}')"> ${t}</label>`).join('') || '<small>No tags yet</small>';
+  document.getElementById('excludePanel').innerHTML = tags.map(t=>`<label><input type="checkbox" ${excludeTags.has(t)?'checked':''} onchange="toggleTag('exclude','${t}')"> ${t}</label>`).join('') || '<small>No tags yet</small>';
+  document.getElementById('incCount').textContent = includeTags.size ? `(${includeTags.size})` : '';
+  document.getElementById('excCount').textContent = excludeTags.size ? `(${excludeTags.size})` : '';
+  document.getElementById('activeFilters').innerHTML =
+    [...includeTags].map(t=>`<span class="chip">✅ ${t} <span class="x" onclick="toggleTag('include','${t}')">✕</span></span>`).join('') +
+    [...excludeTags].map(t=>`<span class="chip exclude">🚫 ${t} <span class="x" onclick="toggleTag('exclude','${t}')">✕</span></span>`).join('');
 }
-
-function parseChat(text){
-  const lines = text.split('\n');
-  const urlRegex = /(https?:\/\/[^\s\]\)"']+)/gi;
-  const map = new Map();
-
-  lines.forEach(line => {
-    const urls = line.match(urlRegex);
-    if(!urls) return;
-    // WhatsApp format: [12/01/2026, 10:00:00] Name: message
-    let sender = 'Unknown', date = '';
-    const m = line.match(/^\[?(\d{1,2}\/\d{1,2}\/\d{2,4}[^\]]*)\]?\s*([^:]+):/);
-    if(m){ date = m[1]; sender = m[2].trim(); }
-
-    urls.forEach(raw => {
-      let clean = raw.replace(/[.,;!?]+$/,'').trim();
-      try{ new URL(clean); }catch{ return; }
-      // Remove WhatsApp trailing junk
-      clean = clean.split('?')[0] + (clean.includes('?') ? '?' + clean.split('?')[1].split(' ')[0] : '');
-      if(map.has(clean)) { map.get(clean).count++; return; }
-      let domain = '';
-      try{ domain = new URL(clean).hostname.replace('www.',''); }catch{}
-      map.set(clean, {url: clean, domain, sender, date, ctx: line.slice(0,300), count:1});
-    });
-  });
-  allLinks = [...map.values()];
+function toggleTag(type, tag){
+  const set = type==='include'?includeTags:excludeTags;
+  const other = type==='include'?excludeTags:includeTags;
+  if(set.has(tag)) set.delete(tag); else { set.add(tag); other.delete(tag); }
   render();
 }
-
-function isSocial(url, domain){
-  const low = url.toLowerCase();
-  return SOCIAL.some(s => low.includes(s) || domain.includes(s.split('/')[0]));
-}
+function clearFilters(){ includeTags.clear(); excludeTags.clear(); document.getElementById('search').value=''; render(); }
 
 function render(){
+  renderFilters();
   const q = document.getElementById('search').value.toLowerCase();
-  const hide = document.getElementById('hideSocial').checked;
-  let filtered = allLinks.filter(l => {
-    if(hide && isSocial(l.url, l.domain)) return false;
-    if(q && !(l.url.toLowerCase().includes(q) || l.domain.includes(q) || l.sender.toLowerCase().includes(q))) return false;
+  const filtered = links.filter(l=>{
+    if(q && !(`${l.title} ${l.by} ${l.desc} ${getDomain(l.url)} ${l.tags.join(' ')}`.toLowerCase().includes(q))) return false;
+    if([...includeTags].some(t=>!l.tags.includes(t))) return false; // must have ALL included
+    if([...excludeTags].some(t=>l.tags.includes(t))) return false; // must have NONE excluded
     return true;
   });
-  document.getElementById('stats').textContent = `Found ${allLinks.length} total links • Showing ${filtered.length} non-social links`;
-  document.getElementById('empty').classList.toggle('hidden', filtered.length>0);
-  document.getElementById('list').innerHTML = filtered.map(l => `
-    <div class="link-card">
-      <a href="${l.url}" target="_blank" rel="noopener">${l.url}</a>
-      <div class="meta">${l.domain} • by ${l.sender} • ${l.date} ${l.count>1?`• ×${l.count}`:''}</div>
-      <div class="ctx">${escapeHtml(l.ctx)}</div>
-    </div>`).join('');
+  document.getElementById('count').textContent = `Showing ${filtered.length} / ${links.length} works`;
+  document.getElementById('grid').innerHTML = filtered.map((l)=>{
+    const idx = links.indexOf(l);
+    return `<div class="card">
+      <span class="badge">${getDomain(l.url)}</span>
+      <a href="${l.url}" target="_blank" rel="noopener">${l.title || getDomain(l.url)}</a>
+      <p>${l.desc || ''}</p>
+      <div class="tags">${l.tags.map(t=>`<span class="chip" onclick="toggleTag('include','${t}')">#${t} <span class="x" onclick="event.stopPropagation();removeTag(${idx},'${t}')">✕</span></span>`).join('') || '<small style="color:#666">No tags yet</small>'}</div>
+      <div class="tag-input"><input id="tag-${idx}" placeholder="+ Add tag... (press Enter)" onkeydown="if(event.key==='Enter') addTagTo(${idx}, this.value)"><button class="ghost small" onclick="addTagTo(${idx}, document.getElementById('tag-${idx}').value)">Add Tag</button></div>
+      <div class="meta"><span>${l.by ? 'by '+l.by : ''}</span><button class="ghost small" onclick="removeLink(${idx})">✕ Remove</button></div>
+    </div>`;
+  }).join('') || '<p style="padding:20px;color:#888">No results. Try clearing filters.</p>';
 }
-function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function copyAll(){
-  const hide = document.getElementById('hideSocial').checked;
-  const list = allLinks.filter(l=>!hide || !isSocial(l.url,l.domain)).map(l=>l.url).join('\n');
-  navigator.clipboard.writeText(list).then(()=>alert('Copied '+allLinks.length+' links!'));
+function parseTags(str){ return str.split(',').map(t=>t.toLowerCase().trim().replace(/^#/,'')).filter(Boolean); }
+function saveLocal(){ localStorage.setItem('gbmy_links', JSON.stringify(links)); }
+async function addLink(){
+  const title = document.getElementById('inTitle').value.trim();
+  let url = document.getElementById('inUrl').value.trim();
+  const by = document.getElementById('inBy').value.trim();
+  const tags = parseTags(document.getElementById('inTags').value);
+  const desc = document.getElementById('inDesc').value.trim();
+  if(!url) return alert('Paste a link first');
+  if(!url.startsWith('http')) url = 'https://' + url;
+  links.unshift({title: title || getDomain(url), url, by, desc, tags});
+  saveLocal(); render();
+  ['inTitle','inUrl','inBy','inTags','inDesc'].forEach(id=>document.getElementById(id).value='');
+  await syncToGitHub();
 }
-function downloadCSV(){
-  const hide = document.getElementById('hideSocial').checked;
-  let csv = 'URL,Domain,Sender,Date,Context\n';
-  allLinks.filter(l=>!hide || !isSocial(l.url,l.domain)).forEach(l=>{
-    csv += `"${l.url}","${l.domain}","${l.sender}","${l.date}","${l.ctx.replace(/"/g,'""')}"\n`;
-  });
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='whatsapp-links.csv'; a.click();
+function addTagTo(idx, val){
+  const tags = parseTags(val); if(!tags.length) return;
+  tags.forEach(t=>{ if(!links[idx].tags.includes(t)) links[idx].tags.push(t); });
+  saveLocal(); render(); syncToGitHub();
 }
+function removeTag(idx, tag){ links[idx].tags = links[idx].tags.filter(t=>t!==tag); saveLocal(); render(); syncToGitHub(); }
+function removeLink(i){ if(!confirm('Remove this?')) return; links.splice(i,1); saveLocal(); render(); syncToGitHub(); }
+function saveSettings(){
+  localStorage.setItem('gbmy_owner', document.getElementById('repoOwner').value);
+  localStorage.setItem('gbmy_repo', document.getElementById('repoName').value);
+  localStorage.setItem('gbmy_token', document.getElementById('ghToken').value);
+  alert('Saved!');
+}
+document.getElementById('repoOwner').value = localStorage.getItem('gbmy_owner') || 'qma-lif';
+document.getElementById('repoName').value = localStorage.getItem('gbmy_repo') || 'vibegames-my';
+document.getElementById('ghToken').value = localStorage.getItem('gbmy_token') || '';
+async function syncToGitHub(){
+  const owner = localStorage.getItem('gbmy_owner');
+  const repo = localStorage.getItem('gbmy_repo');
+  const token = localStorage.getItem('gbmy_token');
+  if(!owner || !repo || !token) return;
+  try{
+    const api = `https://api.github.com/repos/${owner}/${repo}/contents/links.json`;
+    let sha = null;
+    const get = await fetch(api, {headers:{Authorization:`Bearer ${token}`, Accept:'application/vnd.github+json'}});
+    if(get.ok){ const j = await get.json(); sha = j.sha; }
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(links, null, 2))));
+    await fetch(api, {method:'PUT', headers:{Authorization:`Bearer ${token}`, Accept:'application/vnd.github+json','Content-Type':'application/json'}, body: JSON.stringify({message:'Update links + tags via website', content, sha})});
+  }catch(e){ console.log(e); }
+}
+render();
 </script>
 </body>
 </html>
